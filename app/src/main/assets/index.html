@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NET MTH</title>
+<style>
+html,body{height:100%;margin:0;font-family:system-ui,Arial,sans-serif;color:#fff;background:#0A0A0A}
+#app{min-height:100%;box-sizing:border-box;padding:84px 18px 48px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{margin:0 0 32px;font-size:28px;font-weight:800}
+#go{background:#fff;color:#0A0A0A;border:0;border-radius:999px;padding:16px 44px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:40px}
+#bar{width:100%;max-width:360px;margin-top:24px;display:flex;align-items:center;gap:12px;color:#9E9E9E;font-size:12px;font-weight:800;letter-spacing:1.5px}#bar i{flex:1;height:1px;background:#4A4A4A}
+#toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#fff;color:#000;font-weight:700;font-size:14px;padding:10px 20px;border-radius:999px;display:none;z-index:60}
+#splash{position:fixed;inset:0;background:#0A0A0A;display:none;align-items:center;justify-content:center;z-index:50;opacity:1;transition:opacity .4s}
+#splash.out{opacity:0}
+#splash .w{display:flex;gap:6px;font-size:40px;font-weight:900;letter-spacing:2px;perspective:600px}
+#splash .l{display:inline-block;color:#fff;opacity:0}
+#splash .l.r{color:#FF1E1E}
+#splash .sp{width:16px}
+#splash.go .l{animation:form 1.5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*0.12s)}
+@keyframes form{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.2)}40%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}
+#av{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;width:52px;height:52px;border-radius:14px;background:#1E1E1E;border:2px solid #fff;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10}
+#av img{width:100%;height:100%;object-fit:cover;display:none}#av.has img{display:block}#av.has .pls{display:none}
+#av .pls{color:#9E9E9E;font-size:26px;font-weight:700;line-height:1}
+#cfg{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:52px;height:52px;border-radius:14px;background:#0A0A0A;border:2px solid #fff;box-sizing:content-box;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;padding:0}
+#cfg svg{width:30px;height:30px}
+#cfgp{position:fixed;inset:0;background:#0A0A0A;z-index:45;display:none;flex-direction:column;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 18px 30px;box-sizing:border-box}
+#cfgp>*{width:100%;max-width:360px}
+#cfgp .ch{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #262626;font-size:16px}
+#cfgp .x{font-size:30px;line-height:1;cursor:pointer;padding:0 4px}
+#cfgp .cs{margin-top:26px;font-size:11px;font-weight:900;letter-spacing:1.5px;color:#9E9E9E}
+#cfgp .cd2{margin:8px 0 16px;font-size:14px;color:#BDBDBD;line-height:1.4}
+#adbc{box-sizing:border-box;background:#141414;border:2px solid #fff;border-radius:14px;color:#fff;font-size:26px;font-weight:800;letter-spacing:10px;text-align:center;padding:14px;outline:none}
+#adbc::placeholder{color:#444}
+#adbn,#adbb{margin-top:14px;background:#fff;color:#0A0A0A;border:0;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer}
+#adbs{margin-top:12px;font-size:13px;font-weight:700;color:#9E9E9E;text-align:center;min-height:18px}
+#circ{position:fixed;left:50%;top:50%;box-sizing:border-box;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;background:rgba(37,99,235,.35);border:6px solid rgba(37,99,235,.95);display:none;touch-action:none;cursor:grab;user-select:none;z-index:20}
+#circ::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#2563EB}
+</style></head><body>
+<label id="av"><span class="pls">+</span><img id="avi" alt=""><input type="file" id="avf" accept="image/*" hidden></label>
+<button id="cfg" aria-label="Configuración"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+<div id="app">
+ <h1>N<span style="color:#FF1E1E">E</span>T MTH</h1>
+ <button id="go">INYECTAR</button>
+ <div id="bar"><i></i><span>NET MTH</span><i></i></div>
+</div>
+<div id="splash"><div class="w" id="sw"></div></div>
+<div id="circ"></div>
+<div id="toast"></div>
+<div id="cfgp"><div class="ch"><b>Configuración</b><span class="x" id="cx">×</span></div>
+ <div class="cs">OPCIÓN 1 · NOTIFICACIÓN</div>
+ <p class="cd2">Te lleva a las opciones de desarrollador, ahí la notificación te da el código y los 6 dígitos los pones en la notificación.</p>
+ <button id="adbn">ABRIR OPCIONES DE DESARROLLADOR</button>
+ <div class="cs">OPCIÓN 2 · PONER EL CÓDIGO</div>
+ <p class="cd2">Ingresa aquí el código de 6 dígitos.</p>
+ <input id="adbc" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+ <button id="adbb">VINCULAR</button>
+ <div id="adbs"></div>
+</div>
+<script>
+var tt;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none'},2500);}
+(function(){
+ var word=["N","E","T"," ","M","T","H"],sw=document.getElementById('sw');
+ word.forEach(function(c,k){
+  var s=document.createElement('span');
+  if(c===' '){s.className='sp';}
+  else{s.className='l'+(k===1?' r':'');s.textContent=c;
+   s.style.setProperty('--i',k);
+   s.style.setProperty('--x',((Math.random()-.5)*300|0)+'px');
+   s.style.setProperty('--y',((Math.random()-.5)*400|0)+'px');
+   s.style.setProperty('--r',((Math.random()>.5?1:-1)*(360+Math.random()*360)|0)+'deg');}
+  sw.appendChild(s);
+ });
+ var sp=document.getElementById('splash');
+ sp.style.display='flex';void sp.offsetWidth;sp.classList.add('go');
+ setTimeout(function(){sp.classList.add('out');},2300);
+ setTimeout(function(){sp.style.display='none';},2700);
+})();
+(function(){var av=document.getElementById('av'),im=document.getElementById('avi');
+ function set(u){im.src=u;av.classList.add('has');}
+ try{var u=localStorage.getItem('netmth_foto');if(u)set(u);}catch(e){}
+ document.getElementById('avf').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){var g=new Image();g.onload=function(){var c=document.createElement('canvas'),n=200,m=Math.min(g.width,g.height);c.width=c.height=n;
+   c.getContext('2d').drawImage(g,(g.width-m)/2,(g.height-m)/2,m,m,0,0,n,n);var d=c.toDataURL('image/jpeg',.85);set(d);try{localStorage.setItem('netmth_foto',d);}catch(e){}};g.src=r.result;};
+  r.readAsDataURL(f);};
+})();
+document.getElementById('cfg').onclick=function(){document.getElementById('cfgp').style.display='flex';};
+document.getElementById('cx').onclick=function(){document.getElementById('cfgp').style.display='none';};
+document.getElementById('adbc').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,6);};
+document.getElementById('adbb').onclick=function(){var c=document.getElementById('adbc').value,st=document.getElementById('adbs');
+ if(c.length!==6){st.textContent='Ingresa los 6 dígitos';st.style.color='#FF6B6B';return;}
+ st.textContent='ADB activado';st.style.color='#4ADE80';};
+document.getElementById('adbn').onclick=function(){location.href='intent:#Intent;action=android.settings.APPLICATION_DEVELOPMENT_SETTINGS;end';};
+document.getElementById('go').addEventListener('click',function(){
+ if(window.NetMTH){
+  if(NetMTH.isBubble()){NetMTH.hideBubble();toast('Bola apagada');return;}
+  if(!NetMTH.showBubble()){toast('Falta permiso: mostrar sobre otras apps');NetMTH.openOverlay();}
+  else toast('Bola activa');
+  return;
+ }
+ document.getElementById('circ').style.display='block';
+});
+(function(){var c=document.getElementById('circ'),d=null,lock=false,lift=0,home=0;
+function tr(){c.style.transform=lift?'translateY('+(-lift)+'px)':'none';}
+function fix(){var r=c.getBoundingClientRect();c.style.margin='0';c.style.left=r.left+'px';c.style.top=r.top+'px';return r;}
+function loop(){if(!d||!d.k)return;var h=c.offsetHeight,t=Math.max(0,Math.min(home,home-d.y+h/2));lift+=(t-lift)*0.5;tr();requestAnimationFrame(loop);}
+function rise(){if(!d||d.k||d.m)return;var n=performance.now(),dt=(n-d.t)/1000;d.t=n;c.style.top=Math.max(0,parseFloat(c.style.top)-60*dt)+'px';requestAnimationFrame(rise);}
+c.addEventListener('pointerdown',function(e){if(!e.isPrimary)return;var r=c.getBoundingClientRect();
+ if(lock){home=parseFloat(c.style.top)||r.top;lift=Math.max(0,home-r.top);c.style.transition='none';tr();d={k:1,y:e.clientY};c.setPointerCapture(e.pointerId);e.preventDefault();requestAnimationFrame(loop);return;}
+ c.style.transition='none';lift=0;tr();r=fix();d={x:e.clientX-r.left,y:e.clientY-r.top,sx:e.clientX,sy:e.clientY,m:false,t:performance.now()};c.setPointerCapture(e.pointerId);e.preventDefault();requestAnimationFrame(rise);});
+c.addEventListener('pointermove',function(e){if(!d)return;
+ if(d.k){d.y=e.clientY;return;}
+ if(!d.m&&Math.abs(e.clientX-d.sx)+Math.abs(e.clientY-d.sy)>6){d.m=true;var q=c.getBoundingClientRect();d.x=e.clientX-q.left;d.y=e.clientY-q.top;}
+ if(!d.m)return;var w=c.offsetWidth,h=c.offsetHeight;var x=Math.max(0,Math.min(innerWidth-w,e.clientX-d.x)),y=Math.max(0,Math.min(innerHeight-h,e.clientY-d.y));c.style.left=x+'px';c.style.top=y+'px';});
+function up(){if(d&&d.k){d=null;c.style.transition='transform .5s ease-out';lift=0;tr();return;}d=null;}
+c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+var tf=null;
+document.addEventListener('touchstart',function(e){if(e.touches.length>=3&&!tf)tf={t:Date.now(),m:false,x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+document.addEventListener('touchmove',function(e){if(tf&&Math.abs(e.touches[0].clientX-tf.x)+Math.abs(e.touches[0].clientY-tf.y)>25)tf.m=true;},{passive:true});
+document.addEventListener('touchend',function(e){if(e.touches.length===0&&tf){var ok=!tf.m&&Date.now()-tf.t<500;tf=null;
+ if(ok&&c.style.display==='block'){lock=!lock;d=null;c.style.transition='none';lift=0;tr();if(lock)fix();toast(lock?'Bola fija':'Bola libre');}}},{passive:true});
+})();
+</script></body></html>
